@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معلّم اللغة العربية المسموع | الصف الثالث</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --primary: #1f5c4a;
+      --primary-light: #e6f2ee;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #143d31);
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; font-size: 0.92rem; opacity: 0.9; }
+
+    .container {
+      max-width: 900px;
+      margin: 18px auto 40px;
+      padding: 0 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .progress-bar-wrap {
+      flex: 1;
+      min-width: 180px;
+      background: #e2e8f0;
+      height: 10px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .lesson-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .lesson-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+      position: relative;
+    }
+    .lesson-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .lesson-card.selected {
+      border: 2px solid var(--primary);
+      background: var(--primary-light);
+    }
+    .lesson-card .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #eef2f6;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .lesson-card .done-mark {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      font-size: 1rem;
+    }
+    .lesson-card h3 {
+      margin: 4px 0 6px;
+      font-size: 1.02rem;
+    }
+    .lesson-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .viewer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .viewer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .viewer-header h2 { margin: 0 0 4px; color: var(--primary); font-size: 1.3rem; }
+    .viewer-header .meta { font-size: 0.86rem; color: var(--muted); }
+
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--primary-light);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #164436; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-done { background: var(--success); color: #fff; }
+
+    .cards-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+    .flash-card {
+      background: var(--accent-light);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .section-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fafcfb;
+    }
+    .section-box h4 {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+    .section-box p, .section-box li {
+      margin: 4px 0;
+      font-size: 0.98rem;
+    }
+    .section-box ul { padding-right: 20px; margin: 6px 0; }
+
+    .quiz-item {
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .quiz-item:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+    .quiz-ans {
+      display: none;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 600;
+      font-size: 0.93rem;
+    }
+    .quiz-ans.show { display: block; }
+
+    .note-box {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 28px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎧 معلّم اللغة العربية المسموع</h1>
+    <p>برنامج تطبيقي للصف الثالث (المنهج الليبي) — مطابق لمقرر 2024–2025</p>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTerm(1, this)">الفصل الدراسي الأول</button>
+      <button class="tab-btn" onclick="switchTerm(2, this)">الفصل الدراسي الثاني</button>
+    </div>
+
+    <div class="progress-box">
+      <strong id="progress-text">التقدم: 0 من 0 حلقة مكتملة</strong>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <button class="btn btn-outline" style="padding:5px 10px;font-size:0.82rem;" onclick="resetProgress()">إعادة التقدم</button>
+    </div>
+
+    <div class="lesson-list" id="lesson-list"></div>
+    <div class="viewer" id="viewer"></div>
+  </div>
+
+  <footer>
+    يعمل بدون إنترنت بعد التحميل • يدعم القراءة الصوتية التلقائية (Speech Synthesis) على المتصفح أو إرفاق ملفات MP3 لاحقًا
+  </footer>
+
+  <script>
+    const lessonsData = [
+      {
+        id: 'T1-L01',
+        term: 1,
+        code: 'LY-G3-AR-T1-R01',
+        title: 'أسرتي (قراءة + استخراج + إملاء)',
+        meta: 'ص 8–11 • إملاء أول 4 أسطر من ص 8',
+        summary: 'فهم الدرس، استخراج اللام القمرية والشمسية والتنوين والمدود، والتدرب على الإملاء.',
+        cards: ['أسرتي', 'الْمُعَلِّمُ (قمرية)', 'التَّلَامِيذِ (شمسية + مد)', 'مَوْضُوعًا (تنوين فتح)'],
+        speechText: 'أهلاً يا بطل. في درس أسرتي، دخل المعلم الفصل في حصة التعبير، فاقترح التلاميذ الحديث عن الأسرة. قالت فاطمة إن البيت هو الوطن الصغير والأسرة هي العش الذي نشعر فيه بالأمان. وقال أحمد إن الأب يعمل ليوفر المأكل والمشرب والملبس ولوازم المدرسة. وقالت عائشة إننا نتعاون في النظافة والواجبات. وقال أنس إن الوالدين يبذلان عمرهما في الرعاية، فواجبنا العناية بهما في الكبر. ولخص خالد أن الأسرة السعيدة يعطف فيها الكبير على الصغير ويحترم الصغير الكبير.',
+        sections: [
+          {
+            heading: '1. نص الإملاء المقرر (أول 4 أسطر – ص 8)',
+            content: '<p>«دَخَلَ الْمُعَلِّمُ الْفَصْلَ، وَطَلَبَ مِنَ التَّلَامِيذِ أَنْ يَخْتَارُوا مَوْضُوعًا لِلْحَدِيثِ فِيهِ، فَالْحِصَّةُ هِيَ حِصَّةُ التَّعْبِيرِ. اقْتَرَحَ أَحَدُ التَّلَامِيذِ أَنْ يَكُونَ الْحَدِيثُ عَنِ الْأَسْرَةِ، وَأَبْدَى بَقِيَّةُ التَّلَامِيذِ وَالتَّلْمِيذَاتِ رَغْبَتَهُمْ فِي هَذَا الْمَوْضُوعِ.»</p>'
+          },
+          {
+            heading: '2. الاستخراج الصوتي السريع',
+            content: '<ul><li><strong>اللام القمرية:</strong> الْمُعَلِّمُ، الْفَصْلَ، الْحَدِيثُ، الْأَسْرَةِ.</li><li><strong>اللام الشمسية:</strong> التَّلَامِيذِ، التَّعْبِيرِ.</li><li><strong>التنوين:</strong> مَوْضُوعًا (تنوين فتح).</li><li><strong>المدود:</strong> التَّلَامِيذِ (ألف وياء)، مَوْضُوعًا (واو).</li></ul>'
+          },
+          {
+            heading: '3. انتبه للفخ الشائع في الإملاء',
+            content: '<p>لا تكتب «موضوعن» بدل «موضوعًا»، ولا تحذف اللام في «التلاميذ» لأنها لام شمسية تُكتب ولا تُنطق.</p>'
+          }
+        ],
+        quiz: [
+          { q: 'استخرج كلمة فيها لام قمرية من أول سطرين.', a: 'المعلم أو الفصل.' },
+          { q: 'استخرج كلمة فيها لام شمسية.', a: 'التلاميذ أو التعبير.' },
+          { q: 'كيف نكافئ الوالدين في زمن الكبر كما قال أنس؟', a: 'بالعناية والرعاية.' }
+        ]
+      },
+      {
+        id: 'T1-L02',
+        term: 1,
+        code: 'LY-G3-AR-T1-R02',
+        title: 'أنا طفل مسلم (قراءة + استخراج)',
+        meta: 'ص 18–19 • قراءة فقرة ≥ 4 أسطر',
+        summary: 'صفات الطفل المسلم مع استخراج القواعد المطلوبة للامتحان الشفهي.',
+        cards: ['أُطِيعُ رَبِّي', 'الْأَمَانَةِ (قمرية)', 'الصِّدْقِ (شمسية)', 'نَظِيفٌ (تنوين ضم)'],
+        speechText: 'درسنا الثاني أنا طفل مسلم. يقول الطفل المسلم: أطيع ربي الذي خلقني، وأقتدي برسولي، وأتصف بالصدق والأمانة، وأعتني بأسرتي وأطيع أبي وأمي، وأساعد الناس ولا أتكاسل. وأذهب إلى المدرسة لأتعلم القراءة والحساب والعلوم، وأشفق على الحيوان وأحافظ على بيئتي، وأوقر الكبير وأعطف على الصغير، وثيابي وطعامي وبيتي نظيف، وكلامي طيب.',
+        sections: [
+          {
+            heading: '1. الاستخراج المطلوب للشفهي',
+            content: '<ul><li><strong>اللام القمرية:</strong> الْأَمَانَةِ، الْمَدْرَسَةِ، الْقِرَاءَةَ، الْحِسَابَ، الْعُلُومَ، الْحَيَوَانِ.</li><li><strong>اللام الشمسية:</strong> الصِّدْقِ، النَّاسَ.</li><li><strong>التنوين:</strong> نَظِيفٌ، طَيِّبٌ، لَطِيفٌ.</li><li><strong>المدود:</strong> أُطِيعُ (ياء)، بِرَسُولِي (واو وياء)، الْحِسَابَ (ألف).</li></ul>'
+          }
+        ],
+        quiz: [
+          { q: 'استخرج كلمة فيها لام شمسية من الدرس.', a: 'الصدق أو الناس.' },
+          { q: 'استخرج كلمة منونة بتنوين الضم.', a: 'نظيفٌ / طيبٌ / لطيفٌ.' },
+          { q: 'لماذا يذهب الطفل المسلم إلى المدرسة؟', a: 'ليتعلم القراءة والحساب والعلوم.' }
+        ]
+      },
+      {
+        id: 'T1-L03',
+        term: 1,
+        code: 'LY-G3-AR-T1-P01',
+        title: 'الأناشيد المقررة ف1 (حفظ بالترديد)',
+        meta: 'دعاء الطفل (ص 20) أو الكتاب (ص 26) • بدون معانٍ',
+        summary: 'يختار التلميذ نشيدًا واحدًا للحفظ الشفهي بالترديد.',
+        cards: ['دعاء الطفل (ص 20)', 'الكتاب (ص 26)', 'الحفظ بدون معانٍ'],
+        speechText: 'النشيد الأول دعاء الطفل. يا إلهي يا إلهي، يا مجيب الدعوات. اجعل اليوم سعيدا، وكثير البركات. واملأ الصدر انشراحا، وفمي بالبسمات. وأعني في دروسي، وأداء الواجبات. وأنر عقلي وقلبي، بالعلوم النافعات. واجعل التوفيق حظي، ونصيبي في الحياة. واحمني واحم بلادي، من شرور الحادثات. واملأ الدنيا سلاما، شاملا كل الجهات. يا إلهي يا إلهي، يا مجيب الدعوات.',
+        sections: [
+          {
+            heading: 'أ. نشيد «دعاء الطفل» (ص 20)',
+            content: '<p>يَا إِلَهِي يَا إِلَهِي / يَا مُجِيبَ الدَّعَوَاتِ<br>اجْعَلِ الْيَوْمَ سَعِيدًا / وَكَثِيرَ الْبَرَكَاتِ<br>وَامْلَإِ الصَّدْرَ انْشِرَاحًا / وَفَمِي بِالْبَسَمَاتِ<br>وَأَعِنِّي فِي دُرُوسِي / وَأَدَاءِ الْوَاجِبَاتِ<br>وَأَنِرْ عَقْلِي وَقَلْبِي / بِالْعُلُومِ النَّافِعَاتِ<br>وَاجْعَلِ التَّوْفِيقَ حَظِّي / وَنَصِيبِي فِي الْحَيَاةِ<br>وَاحْمِنِي وَاحْمِ بِلَادِي / مِنْ شُرُورِ الْحَادِثَاتِ<br>وَامْلَإِ الدُّنْيَا سَلَامًا / شَامِلًا كُلَّ الْجِهَاتِ<br>يَا إِلَهِي يَا إِلَهِي / يَا مُجِيبَ الدَّعَوَاتِ</p>'
+          },
+          {
+            heading: 'ب. نشيد «الكتاب» (ص 26)',
+            content: '<p>أَنْتَ رَفِيقِي فِي مَدْرَسَتِي / أَنْتَ سَمِيرُ الدَّارْ<br>تَحْلُو النُّزْهَةُ فِي صَفَحَاتِكْ / تَحْلُو لَيْلَ نَهَارْ<br>عَلِّمْنِي دَرْبَ الْمُسْتَقْبَلْ / زَوِّدْنِي بِالْحُلْمِ الْأَجْمَلْ<br>نَقْطِفُ مِنْكَ الثَّمَرَ الْأَنْضَرْ / يَا خَيْرَ الْأَصْحَابْ</p>'
+          }
+        ],
+        quiz: [
+          { q: 'هل معاني الكلمات مطلوبة في حفظ النشيد حسب المقرر؟', a: 'لا، الحفظ بدون معاني الكلمات.' },
+          { q: 'كم نشيدًا يجب حفظه في الفصل الأول؟', a: 'نشيد واحد فقط (دعاء الطفل أو الكتاب).' }
+        ]
+      },
+      {
+        id: 'T1-L04',
+        term: 1,
+        code: 'LY-G3-AR-T1-E01',
+        title: 'التعبير الشفهي ف1',
+        meta: 'أسرتي (ص 17) أو لغتي الجميلة (ص 38–39)',
+        summary: 'بنك جمل جاهز للتعبير الشفهي في الامتحان.',
+        cards: ['أسرتي', 'لغتي الجميلة', 'تعبير بجمل مفيدة'],
+        speechText: 'في التعبير الشفهي للفصل الأول، يعبر التلميذ بجمل مفيدة عن موضوع أسرتي أو موضوع لغتي الجميلة. في موضوع أسرتي: يتعاون الوالدان على تربية الأولاد ورعايتهم. ونتعاون جميعا على نظافة بيتنا ومساعدة أمنا. وفي موضوع لغتي الجميلة: اللغة العربية هي وعاء الفكر، وهي محفوظة بحفظ القرآن الكريم.',
+        sections: [
+          {
+            heading: 'أ. جمل «أسرتي» (مستعينًا بص 17)',
+            content: '<ul><li>يَتَعَاوَنُ الْوَالِدَانِ عَلَى تَرْبِيَةِ الْأَوْلَادِ وَرِعَايَتِهِمْ وَالْعِنَايَةِ بِهِمْ.</li><li>يُنْفِقُ الْوَالِدَانِ عُمُرَيْهِمَا يَرْعَيَانِ الْأَبْنَاءَ، لِذَا وَجَبَتْ مُكَافَأَتُهُمَا بِالْعِنَايَةِ وَالرِّعَايَةِ فِي زَمَنِ الْكِبَرِ.</li><li>نَتَعَاوَنُ جَمِيعًا عَلَى نَظَافَةِ بَيْتِنَا، وَنُسَاعِدُ أُمَّنَا دَائِمًا، وَنَقُومُ بِوَاجِبَاتِنَا الْمَدْرَسِيَّةِ.</li></ul>'
+          },
+          {
+            heading: 'ب. جمل «لغتي الجميلة» (مستعينًا بص 38–39)',
+            content: '<ul><li>اللُّغَةُ الْعَرَبِيَّةُ هِيَ وِعَاءُ الْفِكْرِ، وَهِيَ مَحْفُوظَةٌ بِحِفْظِ الْقُرْآنِ الْكَرِيمِ.</li><li>إِنَّ الْأُمَمَ تُقَاسُ بِقُوَّةِ لُغَتِهَا، وَغَزَارَةِ إِنْتَاجِهَا.</li><li>الْعَرَبِيَّةُ لُغَتِي الْجَمِيلَةُ، أَعْتَنِي بِلُغَةِ الْقُرْآنِ الْكَرِيمِ وَأُنَمِّي رَصِيدِيَ اللُّغَوِيَّ.</li></ul>'
+          }
+        ],
+        quiz: [
+          { q: 'أكمل: اللغة العربية هي وعاءُ .........', a: 'الفِكْرِ.' },
+          { q: 'أكمل: اللغة العربية محفوظة بحفظِ .........', a: 'القرآن الكريم.' }
+        ]
+      },
+      {
+        id: 'T1-L05',
+        term: 1,
+        code: 'LY-G3-AR-T1-W01',
+        title: 'التدريبات التحريرية ف1',
+        meta: 'صفحات 13، 22، 27، 30 فقط',
+        summary: 'ملخص وإجابات نموذجية للتدريبات الأربعة المقررة تحريريًا.',
+        cards: ['أنتَ / أنتِ', 'هو الذي / هي التي', 'المفرد والجمع', 'الضمائر والمضارع'],
+        speechText: 'ملخص التدريبات التحريرية للفصل الأول. صفحة 13: أنت للمذكر مثل أنت أبي وأخي، وأنت للمؤنث مثل أنت أمي وأختي. صفحة 22: هو الذي للمذكر وهي التي للمؤنث. صفحة 27: معلم جمعها معلمون، كتاب جمعها كتب، يوم جمعها أيام، أولاد مفردها ولد. صفحة 30: أنا أكتب، نحن نكتب، أنت تكتب، أنتم تكتبون، هو يكتب، هم يكتبون.',
+        sections: [
+          {
+            heading: 'تدريب ص 13 (أنتَ / أنتِ)',
+            content: '<p><strong>أَنْتَ (مذكر):</strong> أَنْتَ أَبِي، أَنْتَ جَدِّي، أَنْتَ عَمِّي، أَنْتَ أَخِي.<br><strong>أَنْتِ (مؤنث):</strong> أَنْتِ أُمِّي، أَنْتِ جَدَّتِي، أَنْتِ خَالَتِي، أَنْتِ أُخْتِي.</p>'
+          },
+          {
+            heading: 'تدريب ص 22 (توصيل + هو الذي / هي التي)',
+            content: '<ul><li>كل أطفال العالم ← أصحابي وأصدقائي.</li><li>أطيع ربي الذي ← خلقني.</li><li>أساعد الناس ← قدر استطاعتي.</li><li>أشفق على ← الحيوان وأحافظ على بيئتي.</li><li><strong>هُوَ الَّذِي:</strong> أَبِي / مُعَلِّمِي — <strong>هِيَ الَّتِي:</strong> أُخْتِي / مُعَلِّمَتِي.</li></ul>'
+          },
+          {
+            heading: 'تدريب ص 27 (المفرد والجمع)',
+            content: '<p>معلم ← معلمون | معلمة ← معلمات | كتاب ← كتب | يوم ← أيام<br>أولاد ← ولد | أسابيع ← أسبوع | زملائي ← زميلي | وصايا ← وصية</p>'
+          },
+          {
+            heading: 'تدريب ص 30 (الضمائر مع المضارع)',
+            content: '<p>أنا أكتبُ، نحن نكتبُ، أنتَ تكتبُ، أنتم تكتبون، هو يكتبُ، هم يكتبون (ومثلها: أرسمُ / ألعبُ).</p>'
+          }
+        ],
+        quiz: [
+          { q: 'ما جمع كلمة «يوم»؟', a: 'أيام.' },
+          { q: 'أكمل بالضمير المناسب: ......... أختي (أنتَ أم أنتِ؟)', a: 'أنتِ أختي.' },
+          { q: 'حوّل الفعل للجمع: أنا ألعبُ ← أنتم .........', a: 'أنتم تلعبون.' }
+        ]
+      },
+      {
+        id: 'T2-L01',
+        term: 2,
+        code: 'LY-G3-AR-T2-R01',
+        title: 'ليبيا (قراءة + استخراج)',
+        meta: 'ص 80–83 • قراءة فقرة ≥ 4 أسطر',
+        summary: 'التعريف بليبيا وموقعها وخيراتها مع استخراج القواعد المطلوبة.',
+        cards: ['شَمَالِ إِفْرِيقِيَا', 'الْبَحْرِ (قمرية)', 'النَّخِيلِ (شمسية)', 'بِلَادُنَا (مد ألف)'],
+        speechText: 'درس ليبيا في الفصل الثاني. تقع ليبيا على ساحل البحر الأبيض المتوسط في شمال قارة إفريقيا. واسم ليبيا عريق يرجع إلى نحو ثلاثة آلاف سنة. خيراتها كثيرة مثل الزيتون والنخيل والحبوب والنفط والغاز والمعادن، والتعليم والمعرفة والصحة أساس بناء الإنسان.',
+        sections: [
+          {
+            heading: 'الاستخراج الصوتي للامتحان الشفهي',
+            content: '<ul><li><strong>اللام القمرية:</strong> الْبَحْرِ، الْأَبْيَضِ، الْمُتَوَسِّطِ، الْقِدَمِ، الْمَعْرِفَةِ.</li><li><strong>اللام الشمسية:</strong> السَّبُّورَةِ، التَّلَامِيذِ، النَّخِيلِ، التَّعْلِيمُ، الصِّحَّةُ.</li><li><strong>المدود:</strong> بِلَادُنَا (ألف)، شَوَاطِئُهَا (ألف)، الزَّيْتُونِ (واو)، النَّخِيلِ (ياء).</li></ul>'
+          }
+        ],
+        quiz: [
+          { q: 'أين تقع بلادنا ليبيا؟', a: 'على ساحل البحر الأبيض المتوسط، في شمال قارة إفريقيا.' },
+          { q: 'استخرج كلمة فيها لام شمسية من درس ليبيا.', a: 'النخيل / التعليم / الصحة.' }
+        ]
+      },
+      {
+        id: 'T2-L02',
+        term: 2,
+        code: 'LY-G3-AR-T2-R02',
+        title: 'تحية العلم (قراءة + استخراج)',
+        meta: 'ص 88–89 • قراءة فقرة ≥ 4 أسطر',
+        summary: 'قصة اليوم الأول في المدرسة ومعنى العلم والنشيد الوطني.',
+        cards: ['الْعَلَمَ (قمرية)', 'السَّارِيَةِ (شمسية)', 'مُنْتَظِمَةٍ (تنوين كسر)'],
+        speechText: 'درس تحية العلم. عادت أريج فرحة من يومها الأول بالمدرسة، ووصفت الاصطفاف في ساحة المدرسة وإنشاد النشيد الوطني والنظر إلى العلم يرفرف على السارية. العلم والنشيد رمزان للوطن، وتحية الوطن تكون بالاجتهاد والمثابرة والتفوق.',
+        sections: [
+          {
+            heading: 'الاستخراج الصوتي للامتحان الشفهي',
+            content: '<ul><li><strong>اللام القمرية:</strong> الْمَدْرَسَةِ، الْغَدَاءِ، الْأَوَّلُ، الْعَلَمَ، الْوَطَنِ.</li><li><strong>اللام الشمسية:</strong> التَّلَامِيذِ، السَّارِيَةِ، النَّشِيدُ، التَّفَوُّقُ.</li><li><strong>التنوين:</strong> مُنْتَظِمَةٍ (كسر)، خَفَّاقًا (فتح).</li></ul>'
+          }
+        ],
+        quiz: [
+          { q: 'بماذا تكون تحية الوطن؟', a: 'بالاجتهاد والمثابرة والتفوق.' },
+          { q: 'استخرج كلمة منونة بتنوين الفتح.', a: 'خفّاقًا.' }
+        ]
+      },
+      {
+        id: 'T2-L03',
+        term: 2,
+        code: 'LY-G3-AR-T2-P01',
+        title: 'الأناشيد المقررة ف2 (حفظ بالترديد)',
+        meta: 'أيها العلم (ص 90) أو بنيتي تسألني (ص 102) • بدون معانٍ',
+        summary: 'يختار التلميذ نشيدًا واحدًا للحفظ الشفهي بالترديد.',
+        cards: ['أيها العلم (ص 90)', 'بنيتي تسألني (ص 102)'],
+        speechText: 'نشيد أيها العلم. عش هكذا في علو أيها العلم، فإننا بك بعد الله نعتصم. الشعب أنت وأنت الشعب منتصبا، وأنت أنت جلال الشعب والعظم. هذا الهتاف الذي يعلو فتسمعه، جميعه لك فاسلم أيها العلم.',
+        sections: [
+          {
+            heading: 'أ. نشيد «أيها العلم» (ص 90)',
+            content: '<p>عِشْ هَكَذَا، فِي عُلُوٍّ، أَيُّهَا الْعَلَمُ / فَإِنَّنَا بِكَ بَعْدَ اللَّهِ نَعْتَصِمُ<br>الشَّعْبُ أَنْتَ، وَأَنْتَ الشَّعْبُ مُنْتَصِبًا / وَأَنْتَ أَنْتَ جَلَالُ الشَّعْبِ وَالْعِظَمُ<br>هَذَا الْهُتَافُ الَّذِي يَعْلُو فَتَسْمَعُهُ / جَمِيعُهُ لَكَ، فَاسْلَمْ، أَيُّهَا الْعَلَمُ</p>'
+          },
+          {
+            heading: 'ب. نشيد «بنيتي تسألني» (ص 102)',
+            content: '<div class="note-box">صفحة 102 غير مقروءة في ملف PDF المرفق. يمكنك إضافتها لاحقًا بسهولة داخل مصفوفة البيانات في الكود.</div>'
+          }
+        ],
+        quiz: [
+          { q: 'كم نشيدًا يُحفظ في الفصل الثاني؟', a: 'نشيد واحد فقط بدون معاني الكلمات.' }
+        ]
+      },
+      {
+        id: 'T2-L04',
+        term: 2,
+        code: 'LY-G3-AR-T2-E01',
+        title: 'التعبير الشفهي ف2',
+        meta: 'ليبيا بلادي (ص 86) أو الريف (ص 100–101)',
+        summary: 'بنك جمل للتعبير الشفهي في الفصل الثاني.',
+        cards: ['ليبيا بلادي', 'الريف'],
+        speechText: 'التعبير الشفهي للفصل الثاني. موضوع ليبيا بلادي: تقع ليبيا في شمال قارة إفريقيا، هواؤها نقي وجبالها رائعة وخيراتها كثيرة. وموضوع الريف: الحياة في الريف حرة طليقة وجو مفتوح وهواء جديد لم يفسده الدخان.',
+        sections: [
+          {
+            heading: 'أ. جمل «ليبيا بلادي» (ص 86)',
+            content: '<ul><li>تَقَعُ لِيبِيَا فِي شَمَالِ قَارَّةِ إِفْرِيقِيَا.</li><li>هَوَاؤُهَا نَقِيٌّ، وَجِبَالُهَا رَائِعَةٌ.</li><li>خَيْرَاتُ بِلَادِنَا كَثِيرَةٌ، وَالتَّعْلِيمُ أَسَاسُ بِنَاءِ الْإِنْسَانِ.</li></ul>'
+          },
+          {
+            heading: 'ب. جمل «الريف» (ص 100–101)',
+            content: '<ul><li>الْحَيَاةُ فِي الرِّيفِ حُرَّةٌ طَلِيقَةٌ، وَجَوٌّ مَفْتُوحٌ، وَهَوَاءٌ جَدِيدٌ لَمْ يُفْسِدْهُ الدُّخَانُ.</li><li>يَشْعُرُ الْإِنْسَانُ بِجَمَالِ الطَّبِيعَةِ فِي السَّمَاءِ وَالْمَاءِ وَالْمَزَارِعِ وَالْحُقُولِ.</li></ul>'
+          }
+        ],
+        quiz: [
+          { q: 'كيف وصف الدرس الهواء في الريف؟', a: 'هواء جديد لم يفسده الدخان.' }
+        ]
+      },
+      {
+        id: 'T2-L05',
+        term: 2,
+        code: 'LY-G3-AR-T2-W01',
+        title: 'التدريبات التحريرية ف2',
+        meta: 'صفحات 111، 112، 119، 121 فقط',
+        summary: 'مكان محجوز للتدريبات الأربعة بانتظار الصفحات المقروءة.',
+        cards: ['ص 111', 'ص 112', 'ص 119', 'ص 121'],
+        speechText: 'هذا الدرس مخصص للتدريبات التحريرية للفصل الثاني في الصفحات 111 و112 و119 و121. يمكن إضافة نصها بعد توفر نسخة واضحة من الكتاب.',
+        sections: [
+          {
+            heading: 'حالة الصفحات',
+            content: '<div class="note-box">هذه الصفحات غير مقروءة في نسخة PDF الحالية (تنتهي القراءة النصية عند ص 101). الهيكل جاهز لإدراجها فور توفر صورها.</div>'
+          }
+        ],
+        quiz: [
+          { q: 'ما أرقام صفحات التدريبات التحريرية المقررة في الفصل الثاني؟', a: '111، 112، 119، 121.' }
+        ]
+      }
+    ];
+
+    let currentTerm = 1;
+    let selectedId = 'T1-L01';
+    let completed = JSON.parse(localStorage.getItem('g3_ar_completed') || '[]');
+
+    function saveProgress() {
+      localStorage.setItem('g3_ar_completed', JSON.stringify(completed));
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const total = lessonsData.length;
+      const doneCount = completed.length;
+      const pct = Math.round((doneCount / total) * 100);
+      document.getElementById('progress-text').textContent = `التقدم: ${doneCount} من ${total} حلقة مكتملة (${pct}%)`;
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    function resetProgress() {
+      if (confirm('هل تريدين مسح سجل الإنجاز؟')) {
+        completed = [];
+        saveProgress();
+        renderList();
+        renderViewer();
+      }
+    }
+
+    function switchTerm(term, btn) {
+      stopAudio();
+      currentTerm = term;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const first = lessonsData.find(l => l.term === term);
+      if (first) selectedId = first.id;
+      renderList();
+      renderViewer();
+    }
+
+    function renderList() {
+      const list = document.getElementById('lesson-list');
+      list.innerHTML = '';
+      lessonsData.filter(l => l.term === currentTerm).forEach(lesson => {
+        const isDone = completed.includes(lesson.id);
+        const card = document.createElement('div');
+        card.className = 'lesson-card' + (lesson.id === selectedId ? ' selected' : '');
+        card.onclick = () => { stopAudio(); selectedId = lesson.id; renderList(); renderViewer(); };
+        card.innerHTML = `
+          <span class="done-mark">${isDone ? '✅' : '⚪'}</span>
+          <span class="badge">${lesson.code}</span>
+          <h3>${lesson.title}</h3>
+          <p>${lesson.summary}</p>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function toggleDone(id) {
+      if (completed.includes(id)) {
+        completed = completed.filter(x => x !== id);
+      } else {
+        completed.push(id);
+      }
+      saveProgress();
+      renderList();
+      renderViewer();
+    }
+
+    function speakLesson(text) {
+      if (!('speechSynthesis' in window)) {
+        alert('المتصفح الحالي لا يدعم القراءة الصوتية التلقائية.');
+        return;
+      }
+      stopAudio();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ar-SA';
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopAudio() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function renderViewer() {
+      const lesson = lessonsData.find(l => l.id === selectedId);
+      if (!lesson) return;
+      const isDone = completed.includes(lesson.id);
+
+      const cardsHtml = lesson.cards.map(c => `<span class="flash-card">${c}</span>`).join('');
+      const sectionsHtml = lesson.sections.map(s => `
+        <div class="section-box">
+          <h4>${s.heading}</h4>
+          ${s.content}
+        </div>
+      `).join('');
+
+      const quizHtml = lesson.quiz.map((q, idx) => `
+        <div class="quiz-item">
+          <p><strong>س${idx + 1}:</strong> ${q.q}</p>
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:0.84rem;" onclick="document.getElementById('ans-${idx}').classList.toggle('show')">إظهار / إخفاء الإجابة</button>
+          <div class="quiz-ans" id="ans-${idx}">✅ ${q.a}</div>
+        </div>
+      `).join('');
+
+      const safeText = lesson.speechText.replace(/'/g, "\'");
+
+      document.getElementById('viewer').innerHTML = `
+        <div class="viewer-header">
+          <div>
+            <h2>${lesson.title}</h2>
+            <div class="meta">${lesson.code} • ${lesson.meta}</div>
+          </div>
+          <button class="btn ${isDone ? 'btn-done' : 'btn-outline'}" onclick="toggleDone('${lesson.id}')">
+            ${isDone ? '✅ مكتملة' : 'وضع علامة مكتملة'}
+          </button>
+        </div>
+
+        <div class="audio-controls">
+          <button class="btn btn-primary" onclick="speakLesson('${safeText}')">▶️ استمع للشرح</button>
+          <button class="btn btn-accent" onclick="stopAudio()">⏹️ إيقاف الصوت</button>
+        </div>
+
+        <div class="cards-row">${cardsHtml}</div>
+        ${sectionsHtml}
+
+        <div class="section-box">
+          <h4>🎯 اختبار شفهي سريع</h4>
+          ${quizHtml}
+        </div>
+      `;
+    }
+
+    updateProgressUI();
+    renderList();
+    renderViewer();
+  </script>
+</body>
+</html>
